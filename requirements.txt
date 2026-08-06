@@ -1,0 +1,6 @@
+streamlit>=1.36.0
+langchain-openai>=0.2.0
+chromadb>=0.5.0
+python-dotenv>=1.0.1
+pygments>=2.18.0
+datasets

@@ -1,0 +1,513 @@
+
+.env
+*.sqlite3
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Pytest test results
+tests/reports/
+test-results/
+junit.xml
+
+# Coverage reports
+.coverage*
+coverage/
+htmlcov/
+
+
+# ============================================================================
+# VIRTUAL ENVIRONMENTS
+# ============================================================================
+
+# Virtual environment directories
+venv/
+ENV/
+env/
+.venv
+env.bak/
+venv.bak/
+.Python
+
+# Conda environments
+miniconda/
+anaconda/
+.conda/
+
+# Pipenv
+Pipfile.lock
+
+# Poetry
+poetry.lock
+
+# pdm
+.pdm.toml
+
+
+# ============================================================================
+# IDE & EDITOR FILES
+# ============================================================================
+
+# VS Code
+.vscode/
+*.code-workspace
+.vscode-test
+
+# PyCharm / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+.gradle/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# Nano
+.nano_history
+
+# Atom
+.atom/
+.atom-live-server.json
+
+# Eclipse
+.eclipse*
+.project
+.pydevproject
+.settings/
+
+
+# ============================================================================
+# OPERATING SYSTEM FILES
+# ============================================================================
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+.VisualStudioCode/
+.vscode-test/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+*.swp
+*~
+
+# Linux
+.directory
+.Trash-*
+
+
+# ============================================================================
+# DATABASE FILES
+# ============================================================================
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# MySQL
+*.sql
+
+# PostgreSQL
+*.dump
+*.dmp
+
+# Data files
+*.csv
+*.xlsx
+*.xls
+data/exports/
+data/backups/
+
+
+# ============================================================================
+# LOG FILES
+# ============================================================================
+
+# Application logs
+logs/
+*.log
+*.logs
+log.txt
+debug.log
+error.log
+app.log
+
+# Pytest logs
+.pytest_cache/
+.coverage_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Temp logs
+tmp/
+temp/
+
+
+# ============================================================================
+# BUILD & ARTIFACT FILES
+# ============================================================================
+
+# Build output
+build/
+dist/
+*.tar.gz
+*.zip
+*.rar
+
+# Next.js
+.next/
+out/
+
+# Nuxt.js
+.nuxt
+dist
+
+# Vite
+.vite/
+
+# Docker build cache
+.docker/
+
+
+# ============================================================================
+# NODE.JS & FRONTEND
+# ============================================================================
+
+# node_modules
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Package managers
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+
+# ============================================================================
+# TEMPORARY & CACHE FILES
+# ============================================================================
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+.tmp/
+temp/
+tmp/
+
+# Cache files
+.cache/
+__cache__/
+*.cache
+
+# OS cache
+.DS_Store
+Thumbs.db
+
+# Python cache
+*.pyc
+*.pyo
+*.pyd
+
+# Compiled Python files
+*.so
+*.egg
+.eggs/
+
+
+# ============================================================================
+# SECURITY & SENSITIVE DATA
+# ============================================================================
+
+# API Keys and secrets
+secrets/
+.secrets/
+api_keys.txt
+tokens.json
+credentials.json
+private_key.*
+
+# Authentication files
+oauth.json
+auth_token*
+
+# SSL Certificates
+*.pem
+*.key
+*.crt
+*.cer
+
+
+# ============================================================================
+# MACHINE LEARNING & DATA SCIENCE
+# ============================================================================
+
+# Model files
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.model
+*.pt
+*.pth
+*.onnx
+models/saved_models/
+
+# Large data files
+*.npy
+*.npz
+data/raw/
+data/processed/
+datasets/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Weights and biases
+wandb/
+mlruns/
+.mlflow/
+
+
+# ============================================================================
+# STREAMLIT SPECIFIC
+# ============================================================================
+
+# Streamlit cache
+.streamlit/secrets.toml
+.streamlit/config.toml
+.streamlit/cache/
+
+# Streamlit secrets
+streamlit_secrets.toml
+
+
+# ============================================================================
+# PROJECT-SPECIFIC FILES
+# ============================================================================
+
+# FastAPI
+.uvicorn_cache/
+
+# WebSocket
+websocket.log
+
+# Database
+database.db
+db.sqlite3
+*.sqlite
+
+# Chatbot specific
+conversation_history/
+session_data/
+temp_conversations/
+
+# Test fixtures
+test_fixtures_temp/
+test_data/
+test_output/
+
+
+# ============================================================================
+# DOCUMENTATION BUILD FILES
+# ============================================================================
+
+# Sphinx
+docs/_build/
+docs/.build/
+docs/site/
+
+# MkDocs
+site/
+
+# Markdown temp files
+*.md~
+*.markdown~
+
+
+# ============================================================================
+# DEPLOYMENT & RELEASE
+# ============================================================================
+
+# Release files
+release/
+.release/
+dist/
+build/
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# CI/CD
+.github/workflows/temp/
+.gitlab-ci/temp/
+ci-cache/
+
+
+# ============================================================================
+# MISC & DEVELOPMENT
+# ============================================================================
+
+# VS Code extensions cache
+extensions/
+
+# Dead code or experimental files
+experimental/
+scratch/
+sandbox/
+test_scratch/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# OS lock files
+.~lock.*
+
+# Swap files
+*.swp
+*.swo
+*~
+
+# Compiled files
+*.o
+*.a
+*.so
+
+# Generated files
+generated/
+auto_generated/
+
+# IDE run configurations
+.run/
+
+# SSH keys
+*.pem
+*.ppk
+id_rsa
+id_dsa
+
+# Cloud credentials
+.aws/
+.gcp/
+.azure/
+
+# Runtime files
+*.pid
+*.seed
+*.pid.lock
+
+
+# ============================================================================
+# PROJECT REPORTS & OUTPUT
+# ============================================================================
+
+# Test reports (except version controlled summaries)
+tests/reports/*.html
+tests/reports/*.json
+tests/reports/*.xml
+tests/reports/*.txt
+!tests/reports/.gitkeep
+
+# Coverage reports
+coverage_html_report/
+htmlcov/
+
+# Performance reports
+*.prof
+*.pstats
+
+# Benchmark results
+benchmark_results/
+
+
+# ============================================================================
+# KEEP IMPORTANT DIRECTORIES (with .gitkeep)
+# ============================================================================
+
+# Ensure these directories exist but are tracked
+!.gitkeep
+!*/
+!
+
