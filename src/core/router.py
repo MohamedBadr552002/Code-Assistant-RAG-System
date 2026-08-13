@@ -7,7 +7,7 @@ the request:
     EXPLAIN_CODE   -> ExplainPipeline  (no RAG)
     GENERATE_CODE  -> GeneratePipeline (RAG + relevance check)
 """
-from src.classifier import Intent
+from src.core.classifier import Intent
 from src.pipelines.explain_pipeline import ExplainPipeline
 from src.pipelines.generate_pipeline import GeneratePipeline
 

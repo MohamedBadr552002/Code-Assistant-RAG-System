@@ -1,125 +1,189 @@
-# AI Coding Assistant (RAG + Intent Routing)
+# Voice-Based Data Analysis & AI Coding Assistant System (FastAPI)
 
-An intelligent coding assistant built for the Cellula Technologies NLP
-Internship — Project 2. It classifies every user request, routes it
-through the correct pipeline, retrieves knowledge from a Chroma vector
-database with a relevance-checking guardrail, executes generated code in
-a sandboxed tool, and continuously learns from user-supplied feedback.
+An intelligent, multi-modal system built for the Cellula Technologies NLP Internship — Project 2. It features a **FastAPI backend** with modular routers in `src/routers/` connecting all system components:
 
-## Architecture
+1. **Voice-Based & Text-Based Data Analysis Pipeline**: Ingests datasets (CSV/SQLite), accepts natural language queries or speech audio (**supports both English and Arabic**), converts speech to text using Faster-Whisper, generates valid SQLite SQL queries via LLM, executes them on SQLite3, and provides natural language result explanations.
+2. **AI Coding Assistant & RAG Pipeline**: Classifies user coding intents (`EXPLAIN_CODE` vs `GENERATE_CODE`), executes explanations directly via LLM, or routes code generation requests through Chroma vector retrieval with a strict LLM relevance-checking guardrail. Continuously learns from user feedback and includes an isolated subprocess code execution tool.
 
+---
+
+## Architecture Overview
+
+```text
+                               ┌─────────────────────────────────────────┐
+                               │             FastAPI Backend             │
+                               │               (main.py)                 │
+                               └────────────────────┬────────────────────┘
+                                                    │
+                ┌───────────────────────────────────┴───────────────────────────────────┐
+                │                                                                       │
+                ▼                                                                       ▼
+    ┌───────────────────────┐                                               ┌───────────────────────┐
+    │ Data Analysis Router  │                                               │   Assistant Router    │
+    │ (/api/analysis/*)     │                                               │  (/api/assistant/*)   │
+    └───────────┬───────────┘                                               └───────────┬───────────┘
+                │                                                                       │
+    ┌───────────┴───────────┐                                               ┌───────────┴───────────┐
+    │ Voice Audio / Text    │                                               │ User Query & Code     │
+    │ (English & Arabic)    │                                               │ Context               │
+    └───────────┬───────────┘                                               └───────────┬───────────┘
+                │                                                                       │
+                ▼                                                                       ▼
+    ┌───────────────────────┐                                               ┌───────────────────────┐
+    │ Faster-Whisper        │                                               │ Intent Classification │
+    │ Speech-to-Text        │                                               │ (EXPLAIN vs GENERATE) │
+    └───────────┬───────────┘                                               └───────────┬───────────┘
+                │                                                                       │
+                ▼                                                         ┌─────────────┴─────────────┐
+    ┌───────────────────────┐                                             │                           │
+    │ Transcript Correction │                                             ▼                           ▼
+    │ (LLM refinement)      │                                    ┌─────────────────┐       ┌──────────────────┐
+    └───────────┬───────────┘                                    │  EXPLAIN_CODE   │       │  GENERATE_CODE   │
+                │                                                │ (No RAG, Direct)│       │ (Chroma RAG)     │
+                ▼                                                └────────┬────────┘       └────────┬─────────┘
+    ┌───────────────────────┐                                             │                         │
+    │ LLM SQL Generation    │                                             ▼                         ▼
+    │ (SQLite syntax)       │                                        ┌─────────┐            ┌───────────────┐
+    └───────────┬───────────┘                                        │ Response│            │Relevance Check│
+                │                                                    └─────────┘            └───────┬───────┘
+                ▼                                                                                   │
+    ┌───────────────────────┐                                                         ┌─────────────┴────────────┐
+    │ SQLite3 Engine        │                                                         │                          │
+    │ Execution & Results   │                                                         ▼                          ▼
+    └───────────┬───────────┘                                                ┌────────────────┐        ┌─────────────────┐
+                │                                                            │   RELEVANT     │        │  NOT_RELEVANT   │
+                ▼                                                            │(Code Generator)│        │(Feedback Loop)  │
+    ┌───────────────────────┐                                                └───────┬────────┘        └────────┬────────┘
+    │ LLM Explanation       │                                                        │                          │
+    │ (English / Arabic)    │                                                        ▼                          ▼
+    └───────────────────────┘                                                ┌────────────────┐        ┌─────────────────┐
+                                                                             │ Subprocess Code│        │ User Solution   │
+                                                                             │ Execution Tool │        │ Saved to Chroma │
+                                                                             └────────────────┘        └─────────────────┘
 ```
-User Query
-   │
-   ▼
-Intent Classification (LLM classifier: EXPLAIN_CODE | GENERATE_CODE)
-   │
-   ├── EXPLAIN_CODE ──────────────► LLM (direct analysis, NO RAG) ─► Answer
-   │
-   └── GENERATE_CODE
-          │
-          ▼
-       RAG Retrieval (Chroma top-k similarity search)
-          │
-          ▼
-       Relevance Check (LLM evaluator: RELEVANT | NOT_RELEVANT)
-          │
-          ├── RELEVANT ─► LLM Code Generation ─► Code Runner Tool (on demand) ─► Response
-          │
-          └── NOT_RELEVANT ─► Ask user for the correct solution
-                                    │
-                                    ▼
-                             Store solution in Chroma
-                             (embeddings + metadata + source)
-                                    │
-                                    ▼
-                          Knowledge base grows over time
-```
 
-Conversation memory (history + inferred language/framework preferences)
-is threaded through every LLM call regardless of route.
+---
 
-## Project layout
+## Project Structure
 
-```
-app.py                         Streamlit entry point / UI
+```text
+main.py                             FastAPI main application entry point (routers, CORS, OpenAPI)
+requirements.txt                    Python dependencies (FastAPI, Uvicorn, Faster-Whisper, LangChain, etc.)
 src/
-  config.py                    Env-driven settings
-  llm_client.py                Anthropic API wrapper (complete + streaming)
-  classifier.py                LLM-based intent classifier
-  router.py                    Routes intent -> pipeline
-  memory/
-    conversation_memory.py     History + user preference tracking
-  rag/
-    vector_store.py            Chroma wrapper: chunking, embeddings, storage, search
-    retriever.py                Top-k retrieval used only by the generate path
-    relevance_checker.py       LLM relevance evaluator (guards against hallucination)
-    feedback_store.py          Writes user-taught solutions back into Chroma
+  config/
+    config.py                       Central environment-driven configuration
+  core/
+    llm_client.py                   LLM completion & streaming interface (OpenRouter/OpenAI/LangChain)
+    classifier.py                   LLM-based Intent Classifier (EXPLAIN_CODE vs GENERATE_CODE)
+    router.py                       Routes intent -> ExplainPipeline / GeneratePipeline
   tools/
-    code_executor.py           Sandboxed subprocess code runner (stdout/stderr/timeout)
+    data_analyzer.py                SQLiteDataAnalyzer: CSV ingestion, LLM SQL generation (EN/AR), SQLite3 execution & LLM result explanation
+    voice_transcript.py             Faster-Whisper speech-to-text model wrapper
+    code_executor.py                Sandboxed subprocess code runner with timeout, stdout/stderr capture
+  utils/
+    transcription_correction.py     LLM-based speech transcript correction and domain refinement
   pipelines/
-    explain_pipeline.py        Route 1 — no RAG
-    generate_pipeline.py       Route 2 — RAG + relevance check + generation
-scripts/
-  seed_knowledge_base.py       One-time seeding of the Chroma DB
+    explain_pipeline.py             Route 1: Code Explanation (Direct LLM, No RAG)
+    generate_pipeline.py            Route 2: Code Generation (RAG + Relevance Check + Code Generation)
+  rag/
+    vector_store.py                 ChromaVectorStore wrapper: text chunking, embeddings, storage, search
+    retriever.py                    Top-k similarity retriever used by GeneratePipeline
+    relevance_checker.py            LLM Relevance Evaluator guardrail against hallucinations
+    feedback_store.py              Stores user-contributed solutions into Chroma vector DB
+  memory/
+    conversation_memory.py          SQLite-backed long-term conversation history & preference tracking
+  routers/
+    __init__.py                     Exports all component router modules
+    voice.py                        Speech-to-text, audio saving, file management API
+    data_analysis.py                Dataset upload, schema inspection, English/Arabic text & voice SQL data analysis API
+    assistant.py                    AI Coding Assistant chat, intent classification, & feedback learning API
+    code.py                         Python code execution API
+    knowledge.py                    Chroma vector DB stats, document insertion, & similarity search API
+    memory.py                       Conversation memory history & preferences management API
+tests/
+  test_fastapi_endpoints.py         Automated test suite verifying all FastAPI routers & endpoints
 data/
-  seed_documents/              Starter knowledge base (Python, Flask, CNNs, sorting)
-  chroma_db/                   Persisted Chroma database (created at runtime)
+  audio_records/                    Locally saved voice recording files
+  datasets/                         SQLite database storage (`analysis_db.sqlite3`)
+  chroma_db/                        Persisted Chroma vector database
 ```
 
-## Setup
+---
 
-1. **Install dependencies** (Python 3.10+ recommended):
+## FastAPI Routers & Endpoint Reference
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 1. Voice Processing (`/api/voice`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/voice/transcribe` | Transcribe voice audio via Faster-Whisper and optionally correct errors with LLM |
+| `POST` | `/api/voice/save` | Save uploaded audio file locally to `data/audio_records/` |
+| `GET` | `/api/voice/saved-files` | List all saved audio files with metadata (size, date) |
+| `DELETE` | `/api/voice/saved-files/{file_name}` | Delete a saved audio file |
 
-2. **Configure your API key**:
+### 2. Data Analysis (`/api/analysis`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/analysis/upload-dataset` | Ingest CSV dataset into an SQLite database table |
+| `GET` | `/api/analysis/tables` | Get database schema, table structures, and sample rows |
+| `POST` | `/api/analysis/query-text` | Natural language text query (**English & Arabic**) $\rightarrow$ LLM SQL $\rightarrow$ SQLite3 execution $\rightarrow$ Result table & LLM explanation |
+| `POST` | `/api/analysis/query-voice` | Voice speech audio (**English & Arabic**) $\rightarrow$ Faster-Whisper $\rightarrow$ Correction $\rightarrow$ LLM SQL $\rightarrow$ SQLite3 execution $\rightarrow$ Result table & LLM explanation |
 
-   ```bash
-   cp .env.example .env
-   # then edit .env and set PROVIDER_API_KEY=sk-...
-   ```
+### 3. AI Coding Assistant (`/api/assistant`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/assistant/chat` | Query coding assistant: intent classification $\rightarrow$ Explain/Generate pipeline execution $\rightarrow$ Code blocks & memory update |
+| `POST` | `/api/assistant/feedback` | Submit user solution for `NOT_RELEVANT` queries to learn into Chroma DB |
 
-3. **Seed the knowledge base** :
+### 4. Code Execution Tool (`/api/code`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/code/execute` | Execute Python code in an isolated subprocess with timeout and output capture |
 
-   ```bash
-   python scripts/seed_knowledge_base.py
-   ```
+### 5. Knowledge Base RAG (`/api/knowledge`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/knowledge/stats` | Get Chroma vector collection document/chunk counts |
+| `POST` | `/api/knowledge/documents` | Insert custom document into Chroma vector store |
+| `POST` | `/api/knowledge/search` | Perform top-$k$ similarity search in Chroma vector store |
 
-4. **Run the app**:
+### 6. Conversation Memory (`/api/memory`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/memory` | Retrieve conversation turns and inferred language/framework preferences |
+| `POST` | `/api/memory/clear` | Clear conversation history and reset preferences |
 
-   ```bash
-   streamlit run app.py
-   ```
+---
 
-## How each requirement is satisfied
+## Setup & Running
 
-| Requirement | Implementation |
-|---|---|
-| Streamlit UI (chat, history, upload, streaming, code blocks, run button, memory view) | `app.py` |
-| LLM-based intent classifier (Explain vs Generate) | `src/classifier.py` |
-| Router | `src/router.py` |
-| RAG (chunking, embeddings, similarity search, top-k) | `src/rag/vector_store.py`, `src/rag/retriever.py` |
-| Chroma vector DB (documents, embeddings, metadata, source) | `src/rag/vector_store.py` |
-| Relevance check (Relevant / Not Relevant) | `src/rag/relevance_checker.py` |
-| No-hallucination fallback + ask user for solution | `src/pipelines/generate_pipeline.py` |
-| Human feedback learning (embed + store into Chroma) | `src/rag/feedback_store.py`, wired in `app.py` |
-| Long-term conversation memory + preferences | `src/memory/conversation_memory.py` |
-| Code generation with comments/best practices/error handling | prompt in `src/pipelines/generate_pipeline.py` |
-| Code execution tool (execute/capture output/errors, LLM never executes directly) | `src/tools/code_executor.py` |
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
 
-## Notes / production considerations
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and set your API key:
+```env
+PROVIDER_API_KEY=sk-...
+MODEL_NAME=gpt-4o-mini
+```
 
-- Embeddings use Chroma's local default embedding function
-  (`all-MiniLM-L6-v2`), so no extra API calls or cost are needed for
-  retrieval — only generation/classification/relevance calls hit the LLM.
-- `CodeExecutor` runs code in a subprocess with a timeout and captures
-  stdout/stderr. For untrusted, internet-facing deployments you should
-  additionally sandbox this further (e.g. a network-isolated Docker
-  container or gVisor), since subprocess isolation alone does not
-  prevent filesystem/network access.
-- Conversation memory currently lives in `st.session_state` (per browser
-  session). Swap `ConversationMemory` for a persistent-store-backed
-  implementation (Redis, SQLite, etc.) if you need memory across sessions.
+### 3. Seed starter knowledge base (Optional)
+```bash
+python scripts/seed_knowledge_base.py
+```
+
+### 4. Launch FastAPI Application
+```bash
+uvicorn main:app --reload --port 8000
+```
+
+### 5. Interactive API Documentation
+Open your browser and navigate to:
+- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+
+### 6. Run Test Suite
+```bash
+python tests/test_fastapi_endpoints.py
+```

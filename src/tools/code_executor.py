@@ -18,7 +18,7 @@ import os
 from dataclasses import dataclass
 from typing import Optional
 
-from src.config import settings
+from src.config.config import settings
 
 
 @dataclass

@@ -1,6 +1,15 @@
 
 .env
 *.sqlite3
+*.wav
+*.mp3
+*.csv
+*.zip
+
+# All content of Data folder
+data/*
+*.data/*
+
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

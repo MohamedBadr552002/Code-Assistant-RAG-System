@@ -12,7 +12,7 @@ src/router.py).
 """
 from enum import Enum
 
-from src.llm_client import LLMClient
+from src.core.llm_client import LLMClient
 
 import logging
 

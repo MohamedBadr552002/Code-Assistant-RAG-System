@@ -16,7 +16,7 @@ from typing import List, Dict, Optional
 import chromadb
 from chromadb.utils import embedding_functions
 
-from src.config import settings
+from src.config.config import settings
 
 
 def chunk_text(text: str, chunk_size: int = 800, overlap: int = 100) -> List[str]:

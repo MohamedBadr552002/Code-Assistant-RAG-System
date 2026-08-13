@@ -6,7 +6,7 @@ no vector search, no embeddings on the explain path).
 from typing import List, Dict
 
 from src.rag.vector_store import ChromaVectorStore
-from src.config import settings
+from src.config.config import settings
 
 
 class Retriever:

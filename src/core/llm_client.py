@@ -10,7 +10,7 @@ from typing import Dict, Generator, List, Optional
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
-from src.config import settings
+from src.config.config import settings
 
 import logging
 

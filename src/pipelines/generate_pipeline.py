@@ -12,7 +12,7 @@ src/rag/feedback_store.py, wired up from the Streamlit app).
 from dataclasses import dataclass
 from typing import List, Dict, Optional
 
-from src.llm_client import LLMClient
+from src.core.llm_client import LLMClient
 from src.rag.retriever import Retriever
 from src.rag.relevance_checker import RelevanceChecker, Relevance
 

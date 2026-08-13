@@ -15,7 +15,7 @@ import sqlite3
 from dataclasses import dataclass
 from typing import List, Dict, Optional
 
-from src.config import settings
+from src.config.config import settings
 
 
 @dataclass

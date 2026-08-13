@@ -13,7 +13,7 @@ Important constraints from the spec:
 """
 from typing import List, Dict
 
-from src.llm_client import LLMClient
+from src.core.llm_client import LLMClient
 
 _SYSTEM_PROMPT = """You are an expert programming tutor. The user wants an \
 explanation of some code (or a programming concept related to code they've \
